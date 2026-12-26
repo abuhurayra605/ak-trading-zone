@@ -1,0 +1,49 @@
+<div id="warn" hidden style="position:fixed;
+left:8px;right:8px;bottom:8px;z-index:20;
+background:#b91c1c;color:#fff;padding:12px;
+border-radius:12px"></div>
+<script>
+(()=>{
+const w=$("#warn");
+function check(){
+ const x=[...document.querySelectorAll("#pf p")]
+  .map(p=>p.textContent.split(String.fromCharCode(10))[0])
+  .filter(s=>{
+   const m=s.match(/\| in 0h (\d+)m/);
+   return m&&+m[1]<=30});
+ w.hidden=!x.length;
+ w.textContent=x.length
+  ?"⚠ High news soon: "+x[0]:"";
+}
+setTimeout(check,1000);
+setInterval(check,30000);
+const sum=[...document.querySelectorAll("summary")]
+ .find(s=>s.textContent=="Trading Journal");
+if(!sum)return;
+const j=sum.parentElement;
+const mk=(t)=>{
+ const b=document.createElement("button");
+ b.textContent=t;j.append(b);return b};
+mk("Backup").onclick=()=>{
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob(
+  [localStorage.journal||"[]"],
+  {type:"application/json"}));
+ a.download="journal.json";a.click();
+};
+const f=document.createElement("input");
+f.type="file";f.accept=".json";f.hidden=true;
+j.append(f);
+mk("Restore").onclick=()=>f.click();
+f.onchange=async()=>{
+ try{
+  const d=JSON.parse(await f.files[0].text());
+  if(!Array.isArray(d)
+   ||!d.every(t=>typeof t.p=="number"))throw 0;
+  if(!confirm("Replace current journal?"))return;
+  localStorage.journal=JSON.stringify(d);
+  location.reload();
+ }catch(e){alert("Invalid file")}
+};
+})();
+</script>
