@@ -33,7 +33,18 @@ with open("site/index.html", "w", encoding="utf-8") as f:
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tech & AI News</title>
-<style>body{{font-family:sans-serif;max-width:640px;margin:auto;padding:16px;line-height:1.5}}li{{margin:10px 0}}</style>
+<style>
+body{{background:#0b1020;color:#eee;
+ max-width:720px;margin:auto;
+ padding:16px;font-family:sans-serif}}
+h1{{background:#6d5dfc;padding:24px;
+ border-radius:16px;text-align:center}}
+h2{{color:#5fd4ff}}
+ul{{list-style:none;padding:0}}
+li{{background:#161d33;margin:10px 0;
+ padding:14px;border-radius:12px}}
+a{{color:#eee;text-decoration:none}}
+</style>
 </head><body><h1>Tech & AI News</h1><p>Updated: {now}</p>
 {body}</body></html>""")
 print("Done")
