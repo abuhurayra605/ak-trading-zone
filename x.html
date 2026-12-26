@@ -1,0 +1,59 @@
+<style>
+body{padding-bottom:90px}
+input{width:100%;box-sizing:border-box;
+ padding:14px;border-radius:12px;
+ border:1px solid #6d5dfc;
+ background:#161d33;color:#fff}
+button{margin:8px 6px 0 0;
+ padding:9px 14px;border:0;
+ border-radius:20px;
+ background:#6d5dfc;color:#fff}
+.tv{position:fixed;left:0;right:0;
+ bottom:0;background:#0b1020}
+</style>
+<div class="tv
+ tradingview-widget-container">
+<div class="
+ tradingview-widget-container__widget">
+</div>
+<script async src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js">
+{"symbols":[
+{"proName":"BITSTAMP:BTCUSD","title":"BTC"},
+{"proName":"BITSTAMP:ETHUSD","title":"ETH"},
+{"proName":"OANDA:XAUUSD","title":"Gold"},
+{"proName":"FX:EURUSD","title":"EUR/USD"}],
+"colorTheme":"dark","locale":"en",
+"displayMode":"compact"}
+</script>
+</div>
+<script>
+const box=document.createElement("div");
+box.innerHTML='<input placeholder="Search">';
+const q=box.firstChild;
+let cat="";
+function run(){
+ let on=false;
+ const s=q.value.toLowerCase();
+ document.querySelectorAll(
+  "body>h2,body>a").forEach(e=>{
+  if(e.tagName=="H2"){
+   on=e.textContent.includes(cat);
+   e.style.display=on?"":"none";
+  }else{
+   const ok=on&&e.textContent
+    .toLowerCase().includes(s);
+   e.style.display=ok?"":"none";
+  }
+ });
+}
+["All","Crypto","Gold","Forex","Stock"]
+.forEach(n=>{
+ const b=document.createElement("button");
+ b.textContent=n;
+ b.onclick=()=>{
+  cat=n=="All"?"":n;run()};
+ box.append(b);
+});
+q.oninput=run;
+document.querySelector("p").after(box);
+</script>
