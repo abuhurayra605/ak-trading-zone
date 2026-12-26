@@ -1,0 +1,22 @@
+<div id="pl" hidden></div>
+<script>
+(()=>{
+const pl=$("#pl");
+$("#pt").before(pl);
+let done=false;
+const prev=tab;
+tab=function(id){
+ prev(id);
+ pl.hidden=id!="l";
+ if(id!="l"||done)return;
+ done=true;
+ widget(pl,"timeline",{
+  feedMode:"all_symbols",
+  displayMode:"regular",
+  height:600});
+ pl.firstChild.style.height="600px";
+};
+btn("🔴 Live",()=>tab("l"),"l");
+$("nav").insertBefore($("#l"),$("#n"));
+})();
+</script>

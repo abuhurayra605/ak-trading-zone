@@ -3,7 +3,7 @@ on:
   push:
   workflow_dispatch:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "7-59/10 * * * *"
 permissions:
   contents: read
   pages: write
