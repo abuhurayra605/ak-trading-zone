@@ -3,6 +3,8 @@ import urllib.request as u
 import xml.etree.ElementTree as ET
 
 FEEDS = {
+ "Forex - Fed": "https://www.federalreserve.gov/feeds/press_all.xml",
+ "Forex - ECB": "https://www.ecb.europa.eu/rss/press.html",
  "Crypto - Latest": "https://news.google.com/rss/search?q=bitcoin+crypto+when:1d&hl=en-US&gl=US&ceid=US:en",
  "Crypto - Cointelegraph":
   "https://cointelegraph.com/rss",
@@ -99,7 +101,7 @@ with open("site/index.html", "w",
     "<style>" + css + open("3d.css").read() + "</style>"
     "<h1>Ak-Trading-Zone</h1>"
     "<p>Updated: " + now + "</p>" + body
-    + open("app.html").read() + open("live.html").read() + open("about.html").read() + open("tools.html").read() + open("calc.html").read() + open("pro.html").read())
+    + open("app.html").read() + open("live.html").read() + open("links.html").read() + open("about.html").read() + open("tools.html").read() + open("calc.html").read() + open("pro.html").read())
 print("Done")
 import shutil
 shutil.copytree("static", "site", dirs_exist_ok=True)

@@ -1,0 +1,25 @@
+<script>
+(()=>{
+const d=document.createElement("details");
+d.style.margin="12px 0";
+d.innerHTML="<summary>Pro Resources</summary>";
+[["COT Report (CFTC)",
+"https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm"],
+["Fed Rate Expectation (CME FedWatch)",
+"https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html"],
+["Funding and Liquidation (CoinGlass)",
+"https://www.coinglass.com/"],
+["Retail Sentiment (Myfxbook)",
+"https://www.myfxbook.com/community/outlook"],
+["US Bond Yields (US Treasury)",
+"https://home.treasury.gov/resource-center/data-chart-center/interest-rates"]]
+.forEach(([n,u])=>{
+ const a=document.createElement("a");
+ a.textContent=n;a.href=u;
+ a.target="_blank";
+ a.style.padding="12px";
+ d.append(a);
+});
+pt.append(d);
+})();
+</script>
