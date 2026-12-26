@@ -1,50 +1,94 @@
-import datetime, html, os, urllib.request
+import datetime, html, os, re
+import urllib.request as u
 import xml.etree.ElementTree as ET
 
 FEEDS = {
-    "TechCrunch AI": "https://techcrunch.com/category/artificial-intelligence/feed/",
-    "Ars Technica": "https://feeds.arstechnica.com/arstechnica/index",
-    "Hacker News": "https://hnrss.org/frontpage",
+ "AI": "https://techcrunch.com/category/"
+   "artificial-intelligence/feed/",
+ "Crypto": "https://www.coindesk.com/"
+   "arc/outboundfeeds/rss/",
+ "Crypto 2": "https://cointelegraph.com/rss",
+ "Tech": "https://feeds.arstechnica.com/"
+   "arstechnica/index",
 }
+
+def get(url):
+  r = u.Request(url,
+    headers={"User-Agent": "Mozilla/5.0"})
+  return u.urlopen(r, timeout=20).read()
+
+def pic(item, link):
+  for e in item.iter():
+    t = e.tag.split("}")[-1]
+    if t in ("content","thumbnail","enclosure"):
+      s = e.get("url", "")
+      kind = e.get("type", "image")
+      if s and kind.startswith("image"):
+        return s
+  try:
+    p = get(link).decode("utf-8", "ignore")
+    for m in re.findall(r"<meta[^>]+>", p):
+      if "og:image" in m:
+        c = re.search(r'content="([^"]+)"', m)
+        if c:
+          return html.unescape(c[1])
+  except Exception:
+    pass
+  return ""
 
 body = ""
 for name, url in FEEDS.items():
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "technews"})
-        root = ET.fromstring(urllib.request.urlopen(req, timeout=30).read())
-        items = ""
-        for item in root.findall(".//item")[:8]:
-            title = html.escape(item.findtext("title", "").strip())
-            link = item.findtext("link", "").strip()
-            if link.startswith("https://"):
-                items += f'<li><a href="{html.escape(link)}">{title}</a></li>\n'
-        if items:
-            body += f"<h2>{name}</h2>\n<ul>\n{items}</ul>\n"
-    except Exception as e:
-        print("Failed:", name, e)
+  try:
+    root = ET.fromstring(get(url))
+    cards = ""
+    for i in root.findall(".//item")[:6]:
+      t = i.findtext("title", "").strip()
+      l = i.findtext("link", "").strip()
+      if not l.startswith("https://"):
+        continue
+      s = pic(i, l)
+      img = ""
+      if s.startswith("https://"):
+        img = ('<img src="' + html.escape(s)
+          + '" loading="lazy" alt=""'
+          + ' referrerpolicy="no-referrer">')
+      cards += ('<a href="' + html.escape(l)
+        + '">' + img + "<b>"
+        + html.escape(t) + "</b></a>\n")
+    if cards:
+      body += "<h2>" + name + "</h2>" + cards
+  except Exception as e:
+    print("Failed:", name, e)
 
 if not body:
-    raise SystemExit("No news found, keeping the old site")
+  raise SystemExit("No news")
 
-now = datetime.datetime.now(datetime.timezone.utc).strftime("%d %b %Y, %H:%M UTC")
+css = """
+body{background:#0b1020;color:#eee;
+max-width:720px;margin:auto;padding:16px;
+font-family:sans-serif}
+h1{background:#6d5dfc;padding:24px;
+border-radius:16px;text-align:center}
+h2{color:#5fd4ff}
+a{display:block;background:#161d33;
+margin:12px 0;border-radius:14px;
+overflow:hidden;color:#eee;
+text-decoration:none}
+img{width:100%;aspect-ratio:16/9;
+object-fit:cover;display:block}
+b{display:block;padding:12px}
+"""
+now = datetime.datetime.now(
+  datetime.timezone.utc)
+now = now.strftime("%d %b %Y, %H:%M UTC")
 os.makedirs("site", exist_ok=True)
-with open("site/index.html", "w", encoding="utf-8") as f:
-    f.write(f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tech & AI News</title>
-<style>
-body{{background:#0b1020;color:#eee;
- max-width:720px;margin:auto;
- padding:16px;font-family:sans-serif}}
-h1{{background:#6d5dfc;padding:24px;
- border-radius:16px;text-align:center}}
-h2{{color:#5fd4ff}}
-ul{{list-style:none;padding:0}}
-li{{background:#161d33;margin:10px 0;
- padding:14px;border-radius:12px}}
-a{{color:#eee;text-decoration:none}}
-</style>
-</head><body><h1>Tech & AI News</h1><p>Updated: {now}</p>
-{body}</body></html>""")
+with open("site/index.html", "w",
+    encoding="utf-8") as f:
+  f.write('<!doctype html><meta charset="utf-8">'
+    '<meta name="viewport" content='
+    '"width=device-width,initial-scale=1">'
+    "<title>Tech, AI & Crypto News</title>"
+    "<style>" + css + "</style>"
+    "<h1>Tech, AI & Crypto News</h1>"
+    "<p>Updated: " + now + "</p>" + body)
 print("Done")
