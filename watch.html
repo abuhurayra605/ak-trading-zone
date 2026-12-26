@@ -1,0 +1,66 @@
+<script>
+(()=>{
+const el=(t,x,p)=>{
+ const e=document.createElement(t);
+ e.textContent=x||"";p.append(e);return e};
+const read=(k,d)=>{try{
+ return JSON.parse(localStorage[k])??d
+}catch(e){return d}};
+const write=(k,v)=>{try{
+ localStorage[k]=JSON.stringify(v)
+}catch(e){}};
+const box=n=>{
+ const d=el("details","",pt);
+ d.style.margin="12px 0";
+ el("summary",n,d);return d};
+
+const g=box("Daily Loss Limit");
+const lim=el("input","",g);
+lim.type="number";
+lim.placeholder="Max loss per day $";
+lim.value=read("limit","");
+const msg=el("p","",g);
+function check(){
+ const day=new Date().toLocaleDateString();
+ const sum=read("journal",[])
+  .filter(t=>t.d==day)
+  .reduce((s,t)=>s+t.p,0);
+ const max=+lim.value;
+ msg.textContent=!(max>0)?""
+  :-sum>=max
+  ?"🛑 Daily limit reached. Stop trading today."
+  :"Today: $"+sum.toFixed(2);
+ if(max>0&&-sum>=max)g.open=true;
+}
+lim.oninput=()=>{
+ write("limit",lim.value);check()};
+check();setInterval(check,5000);
+
+const w=box("My Watchlist");
+const inp=el("input","",w);
+inp.placeholder="e.g. BINANCE:SOLUSDT";
+const add=el("button","Add",w);
+const list=el("div","",w);
+const view=el("div","",w);
+let items=read("watch",[]);
+function draw(){
+ list.textContent="";view.textContent="";
+ items.forEach((s,i)=>{
+  el("button",s+" ✕",list).onclick=()=>{
+   items.splice(i,1);
+   write("watch",items);draw()};
+ });
+ if(w.open&&items.length)
+  widget(view,"market-quotes",{
+   symbolsGroups:[{name:"Watchlist",
+    symbols:items.map(s=>({name:s}))}]});
+}
+add.onclick=()=>{
+ const s=inp.value.trim().toUpperCase();
+ if(!s||items.includes(s))return;
+ items.push(s);inp.value="";
+ write("watch",items);draw();
+};
+w.ontoggle=draw;
+})();
+</script>
