@@ -3,13 +3,23 @@ import urllib.request as u
 import xml.etree.ElementTree as ET
 
 FEEDS = {
- "AI": "https://techcrunch.com/category/"
-   "artificial-intelligence/feed/",
- "Crypto": "https://www.coindesk.com/"
-   "arc/outboundfeeds/rss/",
- "Crypto 2": "https://cointelegraph.com/rss",
- "Tech": "https://feeds.arstechnica.com/"
-   "arstechnica/index",
+ "Crypto - CoinDesk":
+  "https://www.coindesk.com/"
+  "arc/outboundfeeds/rss/",
+ "Crypto - Cointelegraph":
+  "https://cointelegraph.com/rss",
+ "Crypto - Decrypt":
+  "https://decrypt.co/feed",
+ "Gold - Mining.com":
+  "https://www.mining.com/tag/gold/feed/",
+ "Gold & Commodities":
+  "https://www.investing.com/"
+  "rss/news_11.rss",
+ "Forex Trading":
+  "https://www.fxstreet.com/rss/news",
+ "Stock Market":
+  "https://www.investing.com/"
+  "rss/news_25.rss",
 }
 
 def get(url):
@@ -41,7 +51,7 @@ for name, url in FEEDS.items():
   try:
     root = ET.fromstring(get(url))
     cards = ""
-    for i in root.findall(".//item")[:6]:
+    for i in root.findall(".//item")[:15]:
       t = i.findtext("title", "").strip()
       l = i.findtext("link", "").strip()
       if not l.startswith("https://"):
@@ -87,8 +97,8 @@ with open("site/index.html", "w",
   f.write('<!doctype html><meta charset="utf-8">'
     '<meta name="viewport" content='
     '"width=device-width,initial-scale=1">'
-    "<title>Tech, AI & Crypto News</title>"
+    "<title>Crypto, Gold & Trading News</title>"
     "<style>" + css + open("3d.css").read() + "</style>"
-    "<h1>Tech, AI & Crypto News</h1>"
+    "<h1>Crypto, Gold & Trading News</h1>"
     "<p>Updated: " + now + "</p>" + body)
 print("Done")
