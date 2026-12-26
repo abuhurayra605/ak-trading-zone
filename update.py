@@ -51,7 +51,7 @@ for name, url in FEEDS.items():
   try:
     root = ET.fromstring(get(url))
     cards = ""
-    for i in root.findall(".//item")[:15]:
+    for i in root.findall(".//item")[:8]:
       t = i.findtext("title", "").strip()
       l = i.findtext("link", "").strip()
       if not l.startswith("https://"):
