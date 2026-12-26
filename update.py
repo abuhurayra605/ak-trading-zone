@@ -88,7 +88,7 @@ with open("site/index.html", "w",
     '<meta name="viewport" content='
     '"width=device-width,initial-scale=1">'
     "<title>Tech, AI & Crypto News</title>"
-    "<style>" + css + "</style>"
+    "<style>" + css + open("3d.css").read() + "</style>"
     "<h1>Tech, AI & Crypto News</h1>"
     "<p>Updated: " + now + "</p>" + body)
 print("Done")
