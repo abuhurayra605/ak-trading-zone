@@ -29,6 +29,21 @@ const rows=(ev||[]).map(e=>{
  const p=add("p","");
  p.style.textAlign="left";
  return [e,p]});
+function hint(e){
+ const t=e.title;
+ const inv=/Unemployment|Jobless/i.test(t);
+ if(!inv&&!/CPI|PPI|PCE|GDP|Retail|PMI|Non-Farm|Employment Change|Earnings|Rate$|Funds Rate/i.test(t))
+  return "No simple rule. Wait and watch.";
+ const c=e.country;
+ const up=c+" may strengthen"+(c=="USD"
+  ?" (Gold, EUR/USD may fall)":"");
+ const dn=c+" may weaken"+(c=="USD"
+  ?" (Gold, EUR/USD may rise)":"");
+ const n=String.fromCharCode(10);
+ return "Higher than forecast: "+(inv?dn:up)
+  +n+"Lower than forecast: "+(inv?up:dn)
+  +n+"Not a signal.";
+}
 function tick(){
  rows.forEach(([e,p])=>{
   const t=new Date(e.date);
@@ -39,7 +54,9 @@ function tick(){
    +e.title+" | "+t.toLocaleString()
    +" | "+left
    +" | Forecast: "+(e.forecast||"-")
-   +" | Previous: "+(e.previous||"-");
+   +" | Previous: "+(e.previous||"-")
+   +String.fromCharCode(10)+hint(e);
+  p.style.whiteSpace="pre-line";
   p.style.opacity=m<0?.45:1;
  });
 }
