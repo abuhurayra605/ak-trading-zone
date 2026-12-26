@@ -100,5 +100,6 @@ with open("site/index.html", "w",
     "<title>Crypto, Gold & Trading News</title>"
     "<style>" + css + open("3d.css").read() + "</style>"
     "<h1>Crypto, Gold & Trading News</h1>"
-    "<p>Updated: " + now + "</p>" + open("z.html").read() + open("y.html").read() + body + open("x.html").read())
+    "<p>Updated: " + now + "</p>" + body
+    + open("app.html").read())
 print("Done")

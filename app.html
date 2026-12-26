@@ -1,0 +1,130 @@
+<style>
+nav{position:sticky;top:0;z-index:9;
+ background:#0b1020;padding:8px 0}
+button,input{padding:10px 14px;
+ border:0;border-radius:20px;
+ margin:4px;background:#1c2540;
+ color:#fff}
+button.on{background:#6d5dfc}
+.w{height:450px;margin:14px 0}
+</style>
+<nav></nav>
+<div id="pc" hidden></div>
+<div id="pm" hidden></div>
+<script>
+const $=s=>document.querySelector(s);
+const all=s=>[...document
+ .querySelectorAll(s)];
+const news=all("body>h2,body>a");
+let saved=[];
+try{saved=JSON.parse(
+ localStorage.saved||"[]")}catch(e){}
+function widget(box,name,cfg){
+ const d=document.createElement("div");
+ d.className=
+  "w tradingview-widget-container";
+ const s=document.createElement("script");
+ s.src="https://s3.tradingview.com/"
+  +"external-embedding/embed-widget-"
+  +name+".js";
+ s.async=true;
+ s.textContent=JSON.stringify({
+  colorTheme:"dark",theme:"dark",
+  locale:"en",width:"100%",
+  height:450,...cfg});
+ d.append(s);box.append(d);
+}
+const sym=(a,b)=>({name:a,displayName:b});
+const load={
+ c(b){
+  widget(b,"advanced-chart",{
+   symbol:"BITSTAMP:BTCUSD",
+   allow_symbol_change:true});
+  widget(b,"screener",{
+   screener_type:"crypto_mkt",
+   displayCurrency:"USD"});
+ },
+ m(b){
+  widget(b,"market-quotes",{
+   symbolsGroups:[{name:"World",
+   symbols:[
+    sym("FOREXCOM:SPXUSD","S&P 500"),
+    sym("FOREXCOM:NSXUSD","Nasdaq"),
+    sym("FOREXCOM:DJI","Dow Jones"),
+    sym("INDEX:NKY","Japan"),
+    sym("INDEX:DEU40","Germany"),
+    sym("BSE:SENSEX","India"),
+    sym("OANDA:XAUUSD","Gold")
+   ]}]});
+  widget(b,"events",{});
+ }
+};
+const q=document.createElement("input");
+q.placeholder="Search news";
+let only=false;
+function filter(){
+ const s=q.value.toLowerCase();
+ const n=$("#n").classList
+  .contains("on");
+ news.forEach(e=>{
+  let ok=n;
+  if(e.tagName=="A")
+   ok=ok&&e.textContent.toLowerCase()
+    .includes(s)&&(!only
+    ||saved.includes(e.href));
+  else ok=ok&&!s&&!only;
+  e.style.display=ok?"":"none";
+ });
+}
+function tab(id){
+ all("nav button[id]").forEach(b=>
+  b.classList.toggle("on",b.id==id));
+ ["c","m"].forEach(k=>{
+  const b=$("#p"+k);
+  b.hidden=k!=id;
+  if(k==id&&!b.firstChild)load[k](b);
+ });
+ q.hidden=id!="n";
+ filter();
+}
+function btn(text,fn,id){
+ const b=document.createElement("button");
+ b.textContent=text;
+ if(id)b.id=id;
+ b.onclick=()=>fn(b);
+ $("nav").append(b);
+}
+btn("News",()=>tab("n"),"n");
+btn("Charts",()=>tab("c"),"c");
+btn("Markets",()=>tab("m"),"m");
+btn("★ Saved",b=>{
+ only=!only;
+ b.classList.toggle("on",only);
+ tab("n")});
+$("nav").append(q);
+q.oninput=filter;
+all("body>a").forEach(a=>{
+ const s=document.createElement("button");
+ const draw=()=>s.textContent=
+  saved.includes(a.href)?"★":"☆";
+ s.onclick=e=>{
+  e.preventDefault();
+  saved=saved.includes(a.href)
+   ?saved.filter(x=>x!=a.href)
+   :[...saved,a.href];
+  try{localStorage.saved=
+   JSON.stringify(saved)}catch(e){}
+  draw();filter();
+ };
+ draw();a.append(s);
+});
+const t=document.createElement("div");
+$("nav").before(t);
+widget(t,"ticker-tape",{symbols:[
+ {proName:"BITSTAMP:BTCUSD",title:"BTC"},
+ {proName:"BITSTAMP:ETHUSD",title:"ETH"},
+ {proName:"OANDA:XAUUSD",title:"Gold"}]});
+t.firstChild.style.height="auto";
+setTimeout(()=>location.reload(),600000);
+tab("n");
+</script>
