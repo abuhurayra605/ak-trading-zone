@@ -128,3 +128,24 @@ t.firstChild.style.height="auto";
 setTimeout(()=>location.reload(),600000);
 tab("n");
 </script>
+<style>.x{display:none!important}</style>
+<script>
+$("p").after(t,$("nav"),$("#pc"),$("#pm"));
+const row=document.createElement("div");
+$("nav").append(row);
+["All","Crypto","Gold","Forex","Stock"]
+.forEach(n=>{
+ const b=document.createElement("button");
+ b.textContent=n;
+ b.onclick=()=>{
+  tab("n");
+  let on=true;
+  news.forEach(e=>{
+   if(e.tagName=="H2")
+    on=n=="All"||e.textContent.includes(n);
+   e.classList.toggle("x",!on);
+  });
+ };
+ row.append(b);
+});
+</script>
