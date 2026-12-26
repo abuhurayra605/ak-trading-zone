@@ -1,0 +1,56 @@
+<div id="pt" hidden></div>
+<script>
+const pt=$("#pt");
+$("#pm").after(pt);
+pt.innerHTML="<h2>Risk Calculator</h2>";
+const inp={};
+[["bal","Balance ($)"],
+ ["risk","Risk (%)"],
+ ["en","Entry price"],
+ ["sl","Stop loss"],
+ ["tp","Target price"]]
+.forEach(([k,n])=>{
+ const i=document.createElement("input");
+ i.type="number";i.placeholder=n;
+ i.oninput=calc;inp[k]=i;pt.append(i);
+});
+const out=document.createElement("h2");
+pt.append(out);
+function calc(){
+ const v=k=>parseFloat(inp[k].value);
+ const loss=v("bal")*v("risk")/100;
+ const gap=Math.abs(v("en")-v("sl"));
+ const gain=Math.abs(v("tp")-v("en"));
+ if(!(loss>0&&gap>0)){
+  out.textContent="";return}
+ const size=loss/gap;
+ let s="Size: "+size.toFixed(4)
+  +" units | Max loss: $"
+  +loss.toFixed(2);
+ if(gain>0)s+=" | Profit: $"
+  +(size*gain).toFixed(2)
+  +" | R:R 1:"+(gain/gap).toFixed(2);
+ out.textContent=s;
+}
+let ready=false;
+const old=tab;
+tab=function(id){
+ old(id);
+ pt.hidden=id!="t";
+ if(id!="t"||ready)return;
+ ready=true;
+ widget(pt,"technical-analysis",{
+  symbol:"BITSTAMP:BTCUSD",
+  interval:"1h",
+  showIntervalTabs:true});
+ widget(pt,"crypto-coins-heatmap",{
+  dataSource:"Crypto",
+  blockSize:"market_cap_calc",
+  blockColor:"change"});
+ widget(pt,"forex-cross-rates",{
+  currencies:["USD","EUR","GBP",
+   "JPY","INR"]});
+};
+btn("Tools",()=>tab("t"),"t");
+$("nav").insertBefore($("#t"),q);
+</script>
