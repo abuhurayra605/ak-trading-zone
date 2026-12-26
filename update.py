@@ -103,3 +103,4 @@ with open("site/index.html", "w",
 print("Done")
 import shutil
 shutil.copytree("static", "site", dirs_exist_ok=True)
+exec(open("ff.py").read())
