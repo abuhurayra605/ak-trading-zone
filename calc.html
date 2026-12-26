@@ -1,0 +1,115 @@
+<script>
+(()=>{
+const el=(t,x,p)=>{
+ const e=document.createElement(t);
+ e.textContent=x||"";
+ if(p)p.append(e);return e};
+const box=n=>{
+ const d=el("details","",pt);
+ d.style.margin="12px 0";
+ el("summary",n,d);return d};
+const field=(d,n,v)=>{
+ const i=el("input","",d);
+ i.placeholder=n;i.type="number";
+ if(v)i.value=v;return i};
+const f=x=>parseFloat(x.value);
+const n2=x=>+x.toFixed(5);
+function tool(name,names,run){
+ const d=box(name);
+ const a=names.map(n=>field(d,n));
+ const o=el("p","",d);
+ d.oninput=()=>{
+  const v=a.map(f);
+  o.textContent=
+   v.some(isNaN)?"":run(...v)};
+}
+tool("Pip & Lot Calculator",
+ ["Balance $","Risk %","Stop (pips)",
+  "Pip value per lot $ (EURUSD: 10)"],
+ (b,r,s,p)=>s>0&&p>0
+  ?"Lot: "+(b*r/100/(s*p)).toFixed(2):"");
+tool("Profit / Loss (Buy)",
+ ["Entry","Exit","Quantity","Total fee $"],
+ (a,b,q,c)=>"Net P/L: $"
+  +((b-a)*q-c).toFixed(2));
+tool("Pivot & Fibonacci",
+ ["High","Low","Close"],
+ (h,l,c)=>{
+  const p=(h+l+c)/3,g=h-l;
+  return "P "+n2(p)
+   +" | R1 "+n2(2*p-l)+" | R2 "+n2(p+g)
+   +" | S1 "+n2(2*p-h)+" | S2 "+n2(p-g)
+   +" | Fib 38.2% "+n2(h-g*.382)
+   +" | 50% "+n2(h-g*.5)
+   +" | 61.8% "+n2(h-g*.618)});
+tool("Compound Calculator",
+ ["Start $","Gain/loss % per period",
+  "Periods"],
+ (b,r,n)=>"Final: $"
+  +(b*Math.pow(1+r/100,n)).toFixed(2)
+  +" (assumed, not guaranteed)");
+const j=box("Trading Journal");
+const name=el("input","",j);
+name.placeholder="Symbol / note";
+const pl=field(j,"Profit (+) or loss (-) $");
+const add=el("button","Save trade",j);
+const sum=el("p","",j),list=el("div","",j);
+let log=[];
+try{log=JSON.parse(
+ localStorage.journal||"[]")}catch(e){}
+function draw(){
+ const win=log.filter(t=>t.p>0).length;
+ const tot=log.reduce((s,t)=>s+t.p,0);
+ sum.textContent=log.length
+  ?"Trades "+log.length+" | Win rate "
+   +Math.round(win*100/log.length)
+   +"% | Total $"+tot.toFixed(2):"";
+ list.textContent="";
+ log.forEach((t,i)=>{
+  const r=el("div",t.d+" "+t.n+" $"+t.p,list);
+  el("button","✕",r).onclick=()=>{
+   log.splice(i,1);save()};
+ });
+}
+function save(){
+ try{localStorage.journal=
+  JSON.stringify(log)}catch(e){}
+ draw();
+}
+add.onclick=()=>{
+ if(isNaN(f(pl)))return;
+ log.push({n:name.value,p:f(pl),
+  d:new Date().toLocaleDateString()});
+ name.value=pl.value="";save();
+};
+draw();
+const k=box("Pre-trade Checklist");
+["Trend checked","Stop loss set",
+ "Risk within my limit",
+ "News calendar checked",
+ "Not revenge trading"].forEach(t=>{
+ const l=el("label","",k);
+ l.style.display="block";
+ el("input","",l).type="checkbox";
+ l.append(" "+t);
+});
+const c=box("Currency Converter");
+const usd=field(c,"Amount in USD");
+const out=el("p","",c);
+let rate;
+usd.oninput=()=>{
+ if(!rate||isNaN(f(usd)))return;
+ out.textContent=["BDT","INR","EUR","GBP"]
+  .map(x=>x+" "+(f(usd)*rate[x]).toFixed(2))
+  .join(" | ")};
+c.ontoggle=()=>{
+ if(rate||!c.open)return;
+ fetch("https://open.er-api.com/v6/latest/USD")
+ .then(r=>r.json()).then(d=>{
+  rate=d.rates;out.textContent="";
+  usd.oninput()})
+ .catch(()=>out.textContent="Rate not found");
+};
+el("small","Rates by open.er-api.com",c);
+})();
+</script>

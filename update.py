@@ -99,5 +99,5 @@ with open("site/index.html", "w",
     "<style>" + css + open("3d.css").read() + "</style>"
     "<h1>Crypto, Gold & Trading News</h1>"
     "<p>Updated: " + now + "</p>" + body
-    + open("app.html").read() + open("tools.html").read() + open("pro.html").read())
+    + open("app.html").read() + open("tools.html").read() + open("calc.html").read() + open("pro.html").read())
 print("Done")
