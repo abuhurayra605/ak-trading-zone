@@ -3,20 +3,16 @@ import urllib.request as u
 import xml.etree.ElementTree as ET
 
 FEEDS = {
- "Crypto - CoinDesk":
-  "https://www.coindesk.com/"
-  "arc/outboundfeeds/rss/",
+ "Crypto - Latest": "https://news.google.com/rss/search?q=bitcoin+crypto+when:1d&hl=en-US&gl=US&ceid=US:en",
  "Crypto - Cointelegraph":
   "https://cointelegraph.com/rss",
  "Crypto - Decrypt":
   "https://decrypt.co/feed",
- "Gold - Mining.com":
-  "https://www.mining.com/tag/gold/feed/",
+ "Gold - Latest": "https://news.google.com/rss/search?q=gold+price+when:1d&hl=en-US&gl=US&ceid=US:en",
  "Gold & Commodities":
   "https://www.investing.com/"
   "rss/news_11.rss",
- "Forex Trading":
-  "https://www.fxstreet.com/rss/news",
+ "Forex Trading": "https://news.google.com/rss/search?q=forex+market+when:1d&hl=en-US&gl=US&ceid=US:en",
  "Stock Market":
   "https://www.investing.com/"
   "rss/news_25.rss",
@@ -28,6 +24,8 @@ def get(url):
   return u.urlopen(r, timeout=20).read()
 
 def pic(item, link):
+  if 'news.google' in link:
+    return ''
   for e in item.iter():
     t = e.tag.split("}")[-1]
     if t in ("content","thumbnail","enclosure"):
