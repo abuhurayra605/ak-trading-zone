@@ -54,3 +54,20 @@ html{scroll-behavior:smooth}
  body>a{display:inline-block;
   width:48%;margin:1%;
   vertical-align:top}}
+body>a{display:flex!important;
+ width:auto!important;
+ margin:10px 0!important;
+ align-items:center}
+body>a img{width:112px;height:92px;
+ flex:none;aspect-ratio:auto}
+body>a b{font-size:14px;
+ padding:12px 44px 12px 14px}
+body>h2+a{display:block!important}
+body>h2+a img{width:100%;height:auto;
+ aspect-ratio:16/9}
+body>h2+a b{font-size:18px}
+body>a button{padding:5px 9px;margin:0}
+nav div{display:flex;overflow-x:auto;
+ white-space:nowrap}
+nav div button{flex:none}
+h1{margin:0 0 6px}
