@@ -42,3 +42,15 @@ body>a b{font-weight:600;
  padding:14px 60px 16px 16px}
 body>a button{position:absolute;
  right:8px;bottom:8px;color:#f6d77a}
+h1::after{content:"● LIVE NEWS";
+ display:block;font-size:11px;
+ letter-spacing:3px;margin-top:10px;
+ color:#4ade80}
+body>a img{transition:transform .5s}
+body>a:hover img,body>a:active img{
+ transform:scale(1.06)}
+html{scroll-behavior:smooth}
+@media (min-width:700px){
+ body>a{display:inline-block;
+  width:48%;margin:1%;
+  vertical-align:top}}
