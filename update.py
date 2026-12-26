@@ -92,12 +92,14 @@ now = now.strftime("%d %b %Y, %H:%M UTC")
 os.makedirs("site", exist_ok=True)
 with open("site/index.html", "w",
     encoding="utf-8") as f:
-  f.write('<!doctype html><meta charset="utf-8">'
+  f.write('<!doctype html><meta charset="utf-8"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">'
     '<meta name="viewport" content='
     '"width=device-width,initial-scale=1">'
-    "<title>Crypto, Gold & Trading News</title>"
+    "<title>Ak-Trading-Zone</title>"
     "<style>" + css + open("3d.css").read() + "</style>"
-    "<h1>Crypto, Gold & Trading News</h1>"
+    "<h1>Ak-Trading-Zone</h1>"
     "<p>Updated: " + now + "</p>" + body
-    + open("app.html").read() + open("tools.html").read() + open("calc.html").read() + open("pro.html").read())
+    + open("app.html").read() + open("about.html").read() + open("tools.html").read() + open("calc.html").read() + open("pro.html").read())
 print("Done")
+import shutil
+shutil.copytree("static", "site", dirs_exist_ok=True)
