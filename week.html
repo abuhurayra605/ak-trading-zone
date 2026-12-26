@@ -1,0 +1,40 @@
+<div id="pw" hidden></div>
+<script>
+(()=>{
+const pw=$("#pw");
+$("#pt").before(pw);
+const add=(t,x)=>{
+ const e=document.createElement(t);
+ e.textContent=x;pw.append(e);return e};
+add("h2","Last 7 days (top 100 coins)");
+add("p","Past movement only. Not a forecast or signal.");
+const out=add("div","Loading...");
+out.style.whiteSpace="pre-line";
+let done=false;
+function load(){
+ fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&per_page=100&price_change_percentage=7d")
+ .then(r=>{if(!r.ok)throw 0;return r.json()})
+ .then(d=>{
+  const k="price_change_percentage_7d_in_currency";
+  const a=d.filter(c=>typeof c[k]=="number")
+   .sort((x,y)=>y[k]-x[k]);
+  const row=c=>c.symbol.toUpperCase()
+   +"  $"+c.current_price+"  "
+   +(c[k]>0?"+":"")+c[k].toFixed(1)+"%";
+  out.textContent=["Strongest",...a.slice(0,8).map(row),
+   "","Weakest",...a.slice(-8).reverse().map(row),
+   "","Data: CoinGecko"]
+   .join(String.fromCharCode(10));
+  done=true;
+ })
+ .catch(()=>out.textContent="Data not available. Try later.");
+}
+const prev=tab;
+tab=function(id){
+ prev(id);pw.hidden=id!="w";
+ if(id=="w"&&!done)load();
+};
+btn("📅 Week",()=>tab("w"),"w");
+$("nav").insertBefore($("#w"),$("#n"));
+})();
+</script>
