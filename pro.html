@@ -1,0 +1,42 @@
+<script>
+const ps=document.createElement("div");
+pt.prepend(ps);
+function sess(){
+ const d=new Date(),h=d.getUTCHours();
+ const w=d.getUTCDay();
+ const shut=w==6||(w==5&&h>=22)
+  ||(w==0&&h<22);
+ ps.innerHTML="<h2>Forex Sessions</h2>"+
+  [["Sydney",22,7],["Tokyo",0,9],
+   ["London",8,17],["New York",13,22]]
+  .map(([n,a,b])=>{
+   const on=!shut&&(a<b
+    ?h>=a&&h<b:h>=a||h<b);
+   return (on?"🟢 ":"🔴 ")+n}).join("<br>");
+}
+sess();setInterval(sess,60000);
+let done=false;
+const prev=tab;
+tab=function(id){
+ prev(id);
+ if(id!="t"||done)return;
+ done=true;
+ const i=document.createElement("img");
+ i.src="https://alternative.me/crypto/"
+  +"fear-and-greed-index.png";
+ i.alt="Fear and Greed Index";
+ i.style.maxWidth="100%";
+ pt.append(i);
+ widget(pt,"market-quotes",{
+  symbolsGroups:[{name:"Key",symbols:[
+   sym("CAPITALCOM:DXY","Dollar Index"),
+   sym("CAPITALCOM:VIX","VIX"),
+   sym("TVC:USOIL","Oil"),
+   sym("OANDA:XAGUSD","Silver")]}]});
+ widget(pt,"hotlists",{
+  exchange:"US",showChart:true});
+ widget(pt,"forex-heat-map",{
+  currencies:["USD","EUR","GBP",
+   "JPY","AUD","INR"]});
+};
+</script>
